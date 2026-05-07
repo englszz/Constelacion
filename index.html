@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Nuestra Constelación</title>
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Constelación">
+    <meta property="og:description" content="Explora nuestras constelaciones en el universo.">
+    <meta property="og:image" content="https://i.imgur.com/i8zVr80.jpeg">
+    <meta property="og:url" content="https://tu-dominio.vercel.app">
+    <meta property="og:type" content="website">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Cinzel:wght@300;400&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════
+         VISTA 1: MAPA ESPACIAL
+    ════════════════════════════════════════ -->
+    <div id="spaceView" class="view active">
+        <canvas id="starsBg"></canvas>
+        <div class="nebula-layer"></div>
+
+        <!-- Contenedor paneable del espacio -->
+        <div id="spaceContainer">
+            <div id="spaceClusters">
+                <!-- Los clusters se insertan aquí dinámicamente -->
+            </div>
+        </div>
+
+        <!-- UI del mapa -->
+        <div id="mapUI">
+            <div id="mapHint" class="map-hint">
+                <p>Arrastra para explorar el espacio</p>
+            </div>
+            <div id="emptyState" class="empty-state hidden">
+                <p>No hay constelaciones aún</p>
+                <span>Inicia sesión para crear la primera</span>
+            </div>
+        </div>
+
+        <!-- Barra de herramientas -->
+        <div id="toolbar">
+            <div id="authArea">
+                <button id="loginBtn" class="btn-auth">Iniciar sesión</button>
+                <div id="userArea" class="hidden">
+                    <img id="userAvatar" src="" alt="" class="user-avatar">
+                    <button id="logoutBtn" class="btn-logout">Salir</button>
+                </div>
+            </div>
+            <button id="createBtn" class="btn-create hidden">Agregar constelación</button>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         VISTA 2: CONSTELACIÓN INDIVIDUAL
+    ════════════════════════════════════════ -->
+    <div id="constellationView" class="view hidden">
+        <canvas id="starsBg2"></canvas>
+        <div class="nebula-layer"></div>
+
+        <div class="constellation-container" id="constellation">
+            <div class="stars-container" id="starsContainer">
+                <svg class="constellation-lines" id="lines" viewBox="0 0 500 680" preserveAspectRatio="xMidYMid meet"
+                    xmlns="http://www.w3.org/2000/svg">
+                </svg>
+                <div id="stars"></div>
+            </div>
+        </div>
+
+        <!-- Nombre de la constelación -->
+        <div id="constellationName" class="constellation-name"></div>
+
+        <!-- Botón volver -->
+        <button id="backBtn" class="btn-back">
+            <span>←</span> Volver al espacio
+        </button>
+
+        <div class="constellation-actions">
+            <button id="editBtn" class="btn-edit hidden">Editar</button>
+            <button id="deleteBtn" class="btn-delete hidden">Eliminar</button>
+        </div>
+
+        <!-- Instrucciones -->
+        <div class="instructions">
+            <p>Toca las estrellas para descubrir los mensajes</p>
+        </div>
+
+        <!-- Modal de estrella -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-card" id="modalCard">
+                <div class="modal-photo-section" id="modalPhotoSection">
+                    <img class="modal-photo-img" id="modalPhotoImg" src="" alt="">
+                    <div class="modal-photo-gradient"></div>
+                    <div class="modal-photo-title-wrap">
+                        <div class="modal-star-glyph"></div>
+                        <h2 class="modal-title" id="modalTitle"></h2>
+                    </div>
+                </div>
+                <div class="modal-text-section">
+                    <button class="modal-close" id="closeModal">&#215;</button>
+                    <div class="modal-divider"></div>
+                    <p class="modal-message" id="modalMessage"></p>
+                    <div class="photo-gallery" id="photoGallery">
+                        <div class="gallery-track" id="galleryTrack"></div>
+                        <div class="gallery-dots" id="galleryDots"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         MODAL: CREAR CONSTELACIÓN
+    ════════════════════════════════════════ -->
+    <div id="createOverlay" class="create-overlay hidden">
+        <div class="create-modal">
+            <button id="closeCreate" class="btn-close-create">&#215;</button>
+
+            <!-- Paso 1: nombre y forma -->
+            <div id="step1" class="create-step active">
+                <h2 class="create-title">Nueva Constelación</h2>
+                <div class="create-divider"></div>
+                <div class="form-group">
+                    <label for="constName">Nombre</label>
+                    <input type="text" id="constName" placeholder="Ej: Nuestro primer año" maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label>Forma de la constelación</label>
+                    <div class="shape-grid" id="shapeGrid">
+                        <button class="shape-btn active" data-shape="7">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>El 7</span>
+                        </button>
+                        <button class="shape-btn" data-shape="corazon">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Corazón</span>
+                        </button>
+                        <button class="shape-btn" data-shape="infinito">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Infinito</span>
+                        </button>
+                        <button class="shape-btn" data-shape="estrella">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Estrella</span>
+                        </button>
+                        <button class="shape-btn" data-shape="rosa">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Rosa</span>
+                        </button>
+                        <button class="shape-btn" data-shape="gerbera">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Gerbera</span>
+                        </button>
+                        <button class="shape-btn" data-shape="bts">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>BTS</span>
+                        </button>
+                        <button class="shape-btn" data-shape="osito">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Osito</span>
+                        </button>
+                        <button class="shape-btn" data-shape="perrito">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Perrito</span>
+                        </button>
+                        <button class="shape-btn" data-shape="gato">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Gato</span>
+                        </button>
+                        <button class="shape-btn" data-shape="mariposa">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Mariposa</span>
+                        </button>
+                        <button class="shape-btn" data-shape="corona">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Corona</span>
+                        </button>
+                        <button class="shape-btn" data-shape="diamante">
+                            <svg viewBox="0 0 60 80" class="shape-preview"></svg>
+                            <span>Diamante</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-next" id="toStep2">Continuar</button>
+            </div>
+
+            <!-- Paso 2: mensajes de cada estrella -->
+            <div id="step2" class="create-step">
+                <h2 class="create-title">Mensajes de las Estrellas</h2>
+                <p class="create-subtitle">La última estrella (dorada) es especial</p>
+                <div class="create-divider"></div>
+                <div id="starForms" class="star-forms"></div>
+                <div class="step2-actions">
+                    <button class="btn-back-step" id="toStep1">← Atrás</button>
+                    <button class="btn-next" id="saveConstellation">Guardar</button>
+                </div>
+            </div>
+
+            <!-- Guardando... -->
+            <div id="stepSaving" class="create-step">
+                <div class="saving-state">
+                    <div class="saving-spinner"></div>
+                    <p>Guardando en el universo...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>
